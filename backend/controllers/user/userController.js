@@ -42,18 +42,6 @@ class UserController {
     }
   }
 
-  /**
-   * Handles GET /api/users/enabled
-   * Fetches approved users for the public directory.
-   */
-  async getEnabled(req, res) {
-    try {
-      const users = await userService.getEnabledUsers();
-      res.status(200).json({ success: true, count: users.length, users });
-    } catch (error) {
-      res.status(500).json({ success: false, message: "Failed to fetch users." });
-    }
-  }
 
   /**
    * Handles POST /api/users/login

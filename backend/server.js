@@ -61,7 +61,7 @@ app.use(
 // Mount authentication routes (Admin login)
 app.use("/api/auth", authRoutes);
 
-// Mount public and user-specific routes (Registration, Login, Fetching enabled users)
+// Mount public and user-specific routes (Registration, Login)
 app.use("/api/users", userRoutes);
 
 // Mount protected admin routes (User management, stats, etc.)
@@ -85,6 +85,5 @@ app.use((err, req, res, next) => {
 // Start listening for incoming HTTP requests
 app.listen(PORT, () => {
   console.log(`\n✅ Server is running on http://localhost:${PORT}`);
-  console.log(`📂 Uploads served at http://localhost:${PORT}/uploads`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV || "development"}\n`);
 });

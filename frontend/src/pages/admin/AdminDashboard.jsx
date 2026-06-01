@@ -61,10 +61,13 @@ const AdminDashboard = () => {
   };
 
   const updateUserStatus = async (user) => {
-    if (user.role === 'Admin') return alert("Cannot change status of another Admin from here.");
     try {
       const newStatus = user.status === 'enabled' ? 'disabled' : 'enabled';
-      await api.patch(`/admin/users/${user._id}/status`, { status: newStatus });
+      if (user.role === 'Admin') {
+        await api.patch(`/admin/admins/${user._id}/status`, { isActive: newStatus === 'enabled' });
+      } else {
+        await api.patch(`/admin/users/${user._id}/status`, { status: newStatus });
+      }
       fetchDashboardData(); 
     } catch (error) {
       alert(error.response?.data?.message || 'Failed to update status');
@@ -72,13 +75,16 @@ const AdminDashboard = () => {
   };
 
   const deleteUser = async (user) => {
-    if (user.role === 'Admin') return alert("Cannot delete an Admin from here.");
-    if (window.confirm(`Are you sure you want to permanently delete this user?`)) {
+    if (window.confirm(`Are you sure you want to permanently delete this ${user.role}?`)) {
       try {
-        await api.delete(`/admin/users/${user._id}`);
+        if (user.role === 'Admin') {
+          await api.delete(`/admin/admins/${user._id}`);
+        } else {
+          await api.delete(`/admin/users/${user._id}`);
+        }
         fetchDashboardData();
       } catch (error) {
-        alert(error.response?.data?.message || 'Failed to delete user');
+        alert(error.response?.data?.message || 'Failed to delete');
       }
     }
   };
@@ -356,15 +362,16 @@ const AdminDashboard = () => {
                       {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                     </td>
                     <td className="p-4">
-                      {user.role === 'User' ? (
-                        <div className="flex items-center justify-center gap-2">
-                          <button 
-                            onClick={() => updateUserStatus(user)} 
-                            title={user.status === 'enabled' ? "Disable User" : "Enable User"}
-                            className={`p-1.5 rounded-full transition-colors ${user.status === 'enabled' ? 'bg-orange-50 text-orange-600 hover:bg-orange-100' : 'bg-green-50 text-green-600 hover:bg-green-100'}`}
-                          >
-                            {user.status === 'enabled' ? <XCircle size={15}/> : <CheckCircle size={15}/>}
-                          </button>
+                      <div className="flex items-center justify-center gap-2">
+                        <button 
+                          onClick={() => updateUserStatus(user)} 
+                          title={user.status === 'enabled' ? `Disable ${user.role}` : `Enable ${user.role}`}
+                          className={`p-1.5 rounded-full transition-colors ${user.status === 'enabled' ? 'bg-orange-50 text-orange-600 hover:bg-orange-100' : 'bg-green-50 text-green-600 hover:bg-green-100'}`}
+                        >
+                          {user.status === 'enabled' ? <XCircle size={15}/> : <CheckCircle size={15}/>}
+                        </button>
+                        
+                        {user.role === 'User' && (
                           <button 
                             onClick={() => handleEditClick(user)} 
                             title="Edit User"
@@ -372,19 +379,16 @@ const AdminDashboard = () => {
                           >
                             <Edit2 size={15} />
                           </button>
-                          <button 
-                            onClick={() => deleteUser(user)} 
-                            title="Delete User"
-                            className="p-1.5 rounded-full bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-                          >
-                            <Trash2 size={15} />
-                          </button>
-                        </div>
-                      ) : (
-                        <div className="flex justify-center">
-                          <span className="text-xs font-semibold text-slate-400 bg-slate-100 px-2 py-1 rounded">Protected</span>
-                        </div>
-                      )}
+                        )}
+                        
+                        <button 
+                          onClick={() => deleteUser(user)} 
+                          title={`Delete ${user.role}`}
+                          className="p-1.5 rounded-full bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}

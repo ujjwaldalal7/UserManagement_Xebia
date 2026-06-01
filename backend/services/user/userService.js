@@ -34,13 +34,7 @@ class UserService {
     return await User.create({ name, email, phone, password, profilePic, status: "pending" });
   }
 
-  /**
-   * Retrieves all users that have been approved ('enabled') by an admin.
-   * Used to populate the public directory.
-   */
-  async getEnabledUsers() {
-    return await User.find({ status: "enabled" }).select("-password").sort({ createdAt: -1 });
-  }
+
 
   /**
    * Authenticates a user login attempt.
